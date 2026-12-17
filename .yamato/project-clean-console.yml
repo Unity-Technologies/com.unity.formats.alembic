@@ -1,0 +1,44 @@
+{% metadata_file .yamato/global.metafile %}
+---
+
+# Opens the test projects in batch mode and checks the console is clean.
+# Runs without upm-ci. The package is referenced by path from each project.
+
+# AlembicHDRPLatest on Silicon Mac
+{% for editor in hdrp_test_project_latest.test_editors %}
+clean_console_{{ hdrp_test_project_latest.name }}_{{ mac_arm64_platform.name }}_{{ editor.version }}:
+  name: Clean console {{ hdrp_test_project_latest.name }} in {{ editor.version }} on {{ mac_arm64_platform.name }}
+  agent:
+    type: {{ mac_arm64_platform.type }}
+    model: {{ mac_arm64_platform.model }}
+    image: {{ mac_arm64_platform.image }}
+    flavor: {{ mac_arm64_platform.flavor }}
+  commands:
+    - unity-downloader-cli -u {{ editor.version }} -a arm64 -c Editor --fast --wait
+    - .yamato/scripts/check-clean-console.sh .Editor/Unity.app/Contents/MacOS/Unity {{ hdrp_test_project_latest.path }}
+  artifacts:
+    logs:
+      paths:
+        - "clean-console-logs/**/*"
+  dependencies:
+    - .yamato/build-plugins.yml#build_mac
+{% endfor %}
+
+# AlembicRecorder on Ubuntu
+{% for editor in nightly_test_editors %}
+clean_console_{{ recorder_test_project.name }}_{{ ubuntu20_platform.name }}_{{ editor.version }}:
+  name: Clean console {{ recorder_test_project.name }} in {{ editor.version }} on {{ ubuntu20_platform.name }}
+  agent:
+    type: {{ ubuntu20_platform.type }}
+    image: {{ ubuntu20_platform.image }}
+    flavor: {{ ubuntu20_platform.flavor }}
+  commands:
+    - unity-downloader-cli -u {{ editor.version }} -c Editor --fast --wait
+    - .yamato/scripts/check-clean-console.sh .Editor/Unity {{ recorder_test_project.path }}
+  artifacts:
+    logs:
+      paths:
+        - "clean-console-logs/**/*"
+  dependencies:
+    - .yamato/build-plugins.yml#build_centOS
+{% endfor %}

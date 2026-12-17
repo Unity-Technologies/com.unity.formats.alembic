@@ -73,3 +73,11 @@ nightly_test_trigger:
 {% endunless %}
 {% endfor %}
 {% endfor %}
+
+# Clean console checks on the test projects
+{% for editor in hdrp_test_project_latest.test_editors %}
+    - .yamato/project-clean-console.yml#clean_console_{{ hdrp_test_project_latest.name }}_{{ mac_arm64_platform.name }}_{{ editor.version }}
+{% endfor %}
+{% for editor in nightly_test_editors %}
+    - .yamato/project-clean-console.yml#clean_console_{{ recorder_test_project.name }}_{{ ubuntu20_platform.name }}_{{ editor.version }}
+{% endfor %}
