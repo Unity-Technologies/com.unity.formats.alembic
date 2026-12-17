@@ -1,0 +1,24 @@
+{% metadata_file .yamato/global.metafile %}
+---
+
+# Runs only PVP-300-5 (clean Editor log after loading the package).
+{% for editor in nightly_test_editors %}
+{% if editor.version == "6000.0" %}
+pvp_clean_console_{{ ubuntu20_platform.name }}_{{ editor.version }}:
+  name: PVP-300-5 clean console in {{ editor.version }} on {{ ubuntu20_platform.name }}
+  agent:
+    type: {{ ubuntu20_platform.type }}
+    image: {{ ubuntu20_platform.image }}
+    flavor: {{ ubuntu20_platform.flavor }}
+  commands:
+    - unity-downloader-cli -u {{ editor.version }} -c Editor --fast --wait
+    - UPMPVP_CHECK_FILTER=PVP-300-5 upm-pvp test --unity .Editor/Unity --packages "upm-ci~/packages/*.tgz" --results pvp-results
+    - upm-pvp require PVP-300-5 --results pvp-results
+  artifacts:
+    pvp_results:
+      paths:
+        - "pvp-results/**/*"
+  dependencies:
+    - .yamato/package-pack.yml#pack
+{% endif %}
+{% endfor %}
