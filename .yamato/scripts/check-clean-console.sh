@@ -16,7 +16,9 @@ fi
 
 # C# compiler diagnostics, exceptions and error lines
 pattern='(error|warning) CS[0-9]+|^[A-Za-z0-9_.]+Exception|^(Error|\[Error\])|Assertion failed'
-if grep -E "$pattern" "$log"; then
+# The Mac bundle has a .meta file but no asset on other platforms
+exempt='importing asset at path .*abci\.bundle'
+if grep -E "$pattern" "$log" | grep -vE "$exempt" | grep .; then
     echo "The console is not clean. See $log."
     exit 1
 fi
